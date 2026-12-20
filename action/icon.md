@@ -1,98 +1,60 @@
 # 图标
 
-::: danger 提示
-非常不建议使用 naive-ui 推荐的图标库[xicons](https://xicons.org/)，亲测了安装了多个图标库，直接会导致 ts 卡死，具体原因是这个图标库里有成千上万的 ts 类型文件。
-:::
+项目使用 [Iconify](https://icones.js.org/)，支持在线图标、构建时打包的 SVG 组件和本地 SVG。shadcn-vue 版还可以使用 Lucide 图标。
 
-`rengar-admin`内置了[iconify](https://icones.js.org/)的图标库。
+## 使用 Iconify 图标
 
-## 使用iconify在线图标
+通过项目的 `SvgIcon` 组件使用标准 `集合:图标` 名称。
 
-::: danger 注意
-在线引入需要依赖外网访问，如果你的系统是内网环境，请使用离线方式
-:::
+```vue
+<template>
+  <SvgIcon icon="ri:home-3-line" />
+  <SvgIcon icon="mdi:account" />
+</template>
+```
 
-1. 使用封装的组件引入：
+`SvgIcon` 内部使用 `@iconify/vue`，未本地打包的图标可能需要联网获取。shadcn-vue 版会优先查找 `src/components/SvgIcon/icons.ts` 中的本地图标映射。
 
-   ```vue
-   <SvgIcon icon="ri-home-3-line" />
-   ```
+## 构建时打包 Iconify 图标
 
-   `SvgIcon`会自动引入，无需手动引入
+四种版本均配置了 `unplugin-icons`，可以将图标打包为 Vue 组件，内网也可以正常使用。
 
-2. 使用官方组件：
+```vue
+<template>
+  <HomeIcon />
+  <SvgIcon :icon="HomeIcon" />
+</template>
 
-   ```vue
-   <template>
-     <Icon icon="mdi:ab-testing"></Icon>
-   </template>
+<script setup lang="ts">
+import HomeIcon from '~icons/mingcute/home-2-line'
+</script>
+```
 
-   <script setup lang="ts">
-   import { Icon } from "@iconify/vue";
-   </script>
-   ```
+UnoCSS 版本还可以通过组件解析器使用图标组件，或使用 CSS 类。
 
-## 使用iconify离线图标
+```vue
+<template>
+  <i-ri-home-3-line />
+  <div class="i-ri:home-3-line" />
+</template>
+```
 
-1. 使用`class`的方式引入：
+在路由元数据中需要使用离线组件时，可参考 [菜单图标](/action/menu#菜单图标) 的 `extraRoutesConfig`。shadcn-vue 版也可在 `src/components/SvgIcon/icons.ts` 中补充图标的静态映射。
 
-   ```vue
-   <div class="i-ri-home-3-line"></div>
-   ```
+## 本地 SVG
 
-   ::: tip 提示
-   图标规则，i-[iconify 图标库名称]-[图标名称]
-   :::
+将 SVG 放入 `src/assets/svg-icons/`，例如 `logo.svg`，四个版本均可通过封装组件使用。
 
-2. 使用组件方式引入：
+```vue
+<template>
+  <SvgIcon local-icon="i-local-logo" />
+</template>
+```
 
-   ```vue
-   <i-ri-home-3-line></i-ri-home-3-line>
-   ```
+UnoCSS 版本还支持 `class="i-local-logo"`，由 `uno.config.ts` 和 `generateIconSafelist` 加载本地文件，新增 SVG 后如未生效可重启开发服务器。
 
-   ::: tip 提示
-   `v2.5.0`支持此功能。
-   图标规则，i-[iconify 图标库名称]-[图标名称]
-   :::
+shadcn-vue 版通过 `import.meta.glob` 加载本地 SVG 文件，使用 `SvgIcon` 的遮罩展示。
 
-3. 手动引入使用：
+## Logo
 
-   ```vue
-   <template>
-     <HomeIcon></HomeIcon>
-     <SettingIcon></SettingIcon>
-   </template>
-
-   <script setup lang="ts">
-   import HomeIcon from "~icons/mingcute/home-2-line";
-   import SettingIcon from "~icons/mingcute/settings-5-line";
-   </script>
-   ```
-
-   ::: tip 提示
-   `v2.5.0`支持此功能。
-   引入规则，`~icons`/`[iconify 图标库名称]`/`[图标名称]`
-   :::
-
-## 本地 svg 图标
-
-把需要使用的 svg 图标放到项目的`src/assets/svg-icons`目录下即可使用。**所有图标的前缀必须以`i-local-`开头**。
-
-假如你有一个`src/assets/svg-icons/logo.svg`的图标，你可以这样使用：
-
-1. 使用封装的组件引入：
-   ```vue
-   <SvgIcon local-icon="i-local-logo" />
-   ```
-2. 使用`class`的方式引入：
-   ```vue
-   <i class="i-local-logo"></i>
-   ```
-
-::: tip 提示
-导入新图标后，需要重启项目
-:::
-
-## logo
-
-logo 修改： `public/favicon.ico`、`src/assets/svg-icons/logo.svg`修改为自己的 logo，文件名和格式不能改变。
+替换 `public/favicon.ico` 和 `src/assets/svg-icons/logo.svg` 即可自定义项目 Logo。

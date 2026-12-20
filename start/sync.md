@@ -1,14 +1,45 @@
 # 同步代码
 
-开发的过程中，难免会遇到 bug，如果你已经使用了`rengar-admin`开发项目，通过以下步骤来同步最新的代码：
+如果你已经使用 rengar-admin 开发项目，可以将所选 UI 版本的原始仓库加入 Git 远程地址，以同步模板最新代码。
 
-1.把`rengar-admin`的仓库加入到你的项目：
+## 添加模板仓库
 
-```bash
-  git remote add template git@github.com:RengarJS/rengar-admin.git
+::: code-group
+
+```bash [Naive UI]
+git remote add template https://github.com/RengarJS/rengar-admin.git
 ```
 
-2.拉取代码，两种方式拉取代码：
+```bash [Element Plus]
+git remote add template https://github.com/RengarJS/rengar-admin-element.git
+```
 
-- 1. 使用`git pull template main`拉取合并最新的代码, 遇到冲突请自行解决
-- 2. 先运行`git fetch template`拉取最新的提交信息（不会合并代码）,再通过`git cherry-pick [commit id]`来合并某次提交，如果遇到冲突，Git 会暂停操作，等待你手动解决冲突。解决完冲突后，需要运行 git cherry-pick --continue 来告诉 Git 冲突已经处理完毕，可以继续应用剩下的变更。
+```bash [Antdv Next]
+git remote add template https://github.com/RengarJS/rengar-admin-antv-next.git
+```
+
+```bash [shadcn-vue]
+git remote add template https://github.com/RengarJS/rengar-admin-shadcn.git
+```
+
+:::
+
+## 获取更新
+
+可以合并最新的模板代码。
+
+```bash
+git pull template main
+```
+
+也可以先获取提交记录，再选择某次提交进行合并。
+
+```bash
+git fetch template
+git log --oneline template/main
+git cherry-pick <commit-id>
+```
+
+出现冲突时，根据业务实际情况解决冲突并继续合并。如果是 cherry-pick 冲突，可在解决后执行 `git cherry-pick --continue`。
+
+从 v2 升级至 v3 时，路由、布局和缓存等有较大调整，请参考 [迁移指南](/start/migration)。

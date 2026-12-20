@@ -6,7 +6,7 @@ const base = "/doc/";
 export default defineConfig({
   title: "rengar-admin文档",
   lastUpdated: true,
-  description: "开发文档",
+  description: "rengar-admin 多 UI 版本开发文档",
   base,
   markdown: {
     lineNumbers: true,
@@ -28,6 +28,15 @@ export default defineConfig({
     nav: [
       { text: "首页", link: "/" },
       { text: "文档", link: "/start/introduction" },
+      {
+        text: "UI 版本",
+        items: [
+          { text: "Naive UI", link: "/action/naive-ui" },
+          { text: "Element Plus", link: "/action/element-plus" },
+          { text: "Antdv Next", link: "/action/antdv-next" },
+          { text: "shadcn-vue", link: "/action/shadcn-vue" },
+        ],
+      },
       { text: "在线预览", link: "https://www.rengar.site" },
     ],
 
@@ -37,9 +46,10 @@ export default defineConfig({
         items: [
           { text: "简介", link: "/start/introduction" },
           { text: "快速开始", link: "/start/quik-start" },
-          { text: "monorepo", link: "/start/monorepo" },
+          { text: "Monorepo", link: "/start/monorepo" },
           { text: "项目规范", link: "/start/rule" },
           { text: "同步代码", link: "/start/sync" },
+          { text: "从 v2 升级至 v3", link: "/start/migration" },
           { text: "一杯咖啡", link: "/start/coffee" },
           { text: "交流群", link: "/start/chat" },
         ],
@@ -50,7 +60,7 @@ export default defineConfig({
         items: [
           { text: "版本日志", link: "/action/changelog" },
           { text: "目录结构", link: "/action/directory" },
-          { text: "颜色", link: "/action/color" },
+          { text: "颜色与主题", link: "/action/color" },
           { text: "图标", link: "/action/icon" },
           { text: "请求", link: "/action/request" },
           { text: "路由系统", link: "/action/router" },
@@ -59,7 +69,17 @@ export default defineConfig({
           { text: "布局", link: "/action/layout" },
           { text: "环境变量", link: "/action/env" },
           { text: "自动更新", link: "/action/update" },
-          { text: "naive-ui", link: "/action/naive-ui" },
+          { text: "部署与发版", link: "/action/deploy" },
+        ],
+      },
+      {
+        text: "UI 组件库",
+        items: [
+          { text: "版本介绍", link: "/action/ui" },
+          { text: "Naive UI", link: "/action/naive-ui" },
+          { text: "Element Plus", link: "/action/element-plus" },
+          { text: "Antdv Next", link: "/action/antdv-next" },
+          { text: "shadcn-vue", link: "/action/shadcn-vue" },
         ],
       },
     ],

@@ -1,95 +1,61 @@
-# 颜色
+# 颜色与主题
 
-`rengar-admin`的色彩是基于`tailwindcss3`的色彩值的，颜色值列表可以查看[tailwindcss3-colors](https://www.tailwindcss.cn/docs/customizing-colors)。
+## 默认主题配置
 
-这里举个颜色值的例子：
+四种 UI 版本均通过 `src/config/app.ts` 的 `userConfig` 设置主题色和默认布局。例如将主色设置为紫色。
 
-```
-  slate: {
-    DEFAULT: '#64748b',
-    50: '#f8fafc',
-    100: '#f1f5f9',
-    200: '#e2e8f0',
-    300: '#cbd5e1',
-    400: '#94a3b8',
-    500: '#64748b',
-    600: '#475569',
-    700: '#334155',
-    800: '#1e293b',
-    900: '#0f172a',
-    950: '#020617',
-  },
+```ts
+primaryColor: '#8B5CF6',
 ```
 
-`tailwindcss`的所有颜色值已经注入为 css 变量，
+建议使用六位十六进制颜色值。`src/utils/theme.ts` 根据主色生成一组颜色，并同步到当前版本的 CSS 变量或组件主题。已经持久化用户设置的浏览器可以通过设置面板恢复默认配置，或在修改默认配置时递增 `userConfig.version`。
 
-新增了`primary`的自定义主题色，新增的`primary`颜色是根据颜色自动生成符合以上示例值的颜色。
+## UnoCSS 版本
 
-你可以在代码中直接使用这些颜色值，使用方式`var(--color-[色系]-[值])`，如`var(--color-primary-500)` 、`var(--color-red-500)`。其中，
-`DEFAULT`字段使用的时候直接省略，如`var(--color-slate)`、`var(--color-primary)`
-
-示例如下：
+Naive UI、Element Plus 和 Antdv Next 使用 UnoCSS，`packages/unocss` 自定义预设结合 `@rengar-admin/color` 提供 Tailwind 风格颜色和可变化的 `primary` 色阶。
 
 ```vue
-<div class="text-primary"></div>
-<div style="color: var(--color-primary)"></div>
-
-<div class="text-primary-200"></div>
-<div style="color: var(--color-primary-200)"></div>
+<template>
+  <div class="text-primary">主题文字</div>
+  <div class="bg-primary-100">浅色背景</div>
+  <div style="color: var(--color-primary)">通过 CSS 变量使用</div>
+</template>
 ```
 
-## 自定义主题色
+主色为 `--color-primary`，带色阶的变量如 `--color-primary-500`。普通颜色如 `--color-red-500` 可以在使用 UnoCSS 预设的版本中使用。
 
-直接修改`src/config/app.ts`中的代码即可：
+## shadcn-vue 版
 
-```ts{14}
-const appConfig: App.BaseConfig = {
-  layout: {
-    layoutMode: "aside",
-    asideWidth: 220,
-    headerHeight: 56,
-    footerHeight: 46,
-    tabHeight: 44,
-    gap: 12,
-    showTabs: true,
-    showBreadcrumb: true,
-    showFooter: true,
-  },
-  theme: {
-    primaryColor: "#8b5cf6", #### 自定义主题色，由于naive-ui的局限性，只支持16进制颜色值
-  },
-};
-```
-
-## 暗黑模式适配
-
-### theme 适配
-
-`rengar-admin`的暗黑模式是基于`naive-ui`的暗黑模式的，通常情况下，使用`naive-ui`的组件无需额外适配，假如你想让某个元素在特定的情况下适配暗黑模式，你直接给该元素添加`class="theme"`即可，`theme`代码位于`src/assets/styles/main.css`中，样式如下：
-
-```css
-.theme {
-  background-color: var(--n-color);
-  color: var(--n-text-color);
-  transition: color 0.3s var(--n-bezier), background-color 0.3s var(--n-bezier),
-    box-shadow 0.3s var(--n-bezier), border-color 0.3s var(--n-bezier);
-}
-```
-
-使用:
+shadcn-vue 使用 Tailwind CSS 4，`src/assets/styles/main.css` 定义了 UI 语义变量与色阶映射。主色为 `--primary`，色阶变量如 `--primary-500`，通过 `@theme inline` 映射到 Tailwind 的颜色类。
 
 ```vue
-<div class="theme">这样该div就会自动适配了</div>
+<template>
+  <div class="bg-background text-foreground border border-border">
+    自适应主题的内容
+  </div>
+  <div class="bg-primary text-primary-foreground">主题按钮</div>
+</template>
 ```
 
-### unocss 适配
+## 深色模式适配
 
-`unocss`可以通过`dark:xxx`来实现暗黑模式下的样式，如：
+`src/stores/modules/app.ts` 管理 `themeMode`（`light`、`dark`、`auto`）及实际生效的 `theme`。主题切换会更新 HTML 根节点的 `dark` 类，因此四种版本都可以使用 `dark:` 变体。
 
-```css
- <div class="dark:text-red">111</div>
+```vue
+<template>
+  <div class="text-gray-700 dark:text-gray-200">主题文字</div>
+</template>
 ```
 
-### 其他
+不同组件库的颜色适配机制如下。
 
-当然还有一些第三方组件有自己的暗黑模式适配逻辑，这个时候你可以监听`src/stores/modules/app.ts`中的`theme`字段来判断当前是否是暗黑模式，然后自己适配。
+| 版本 | 主题入口 |
+| --- | --- |
+| Naive UI | `NConfigProvider` 的 `theme` 和 `theme-overrides` |
+| Element Plus | Element Plus 暗色样式、`--el-color-primary` |
+| Antdv Next | `AConfigProvider` 的主题算法和 `token.colorPrimary` |
+| shadcn-vue | `main.css` 的 `:root`、`.dark`、`--primary` 等语义变量 |
+
+共享布局组件的配色通过 `src/assets/styles/layout-theme.css` 映射。自定义布局或全局样式时，可复用 `--r-layout-color`、`--r-layout-text`、`--r-layout-border` 等变量。
+
+第三方组件需要自行适配时，可通过 `useAppStore().theme` 获取当前生效主题。

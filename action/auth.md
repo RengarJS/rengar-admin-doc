@@ -1,35 +1,53 @@
 # 权限系统
 
-`rengar-admin`通过`src/stores/module/auth.ts`的`roleMap`来存储用户的权限数据。你需要后端 api 返回该用户所有的权限数据，然后将其存储到`roleMap`中。
+## 登录与用户权限
+
+`src/stores/modules/auth.ts` 中的 `roleMap` 保存后端返回的权限码。`authLoginAction` 保存 token，`authDetailAction` 将用户信息及 `codes` 写入 Store；token 的存储方式通过 `VITE_APP_TOKEN_STORAGE` 配置。
 
 ## 页面权限
 
-`rengar-admin`并没有采用传统的`addRoute`方案，而是通过全局路由守卫来判断用户是否具有访问该页面的权限，代码位于`src/router/guard.ts`中。
+文件路由已在创建路由实例时注册。`src/router/guard.ts` 在导航时校验登录状态与权限，取得用户信息后生成授权菜单、初始化标签及缓存。普通页面未登录时跳转至 `/login`，无访问权限时跳转至 `/404`。存在重定向时，守卫还会校验重定向来源的权限。
 
-配置页面的路由权限非常简单，在路由中设置的`meta`字段设置`roles`字段，如：
+在页面或分组的 `definePage()` 中配置权限。
 
 ```ts
-meta: {
-  roles: ["xxxx"];
-}
+definePage({
+  meta: {
+    title: '用户管理',
+    roles: 'menu0004',
+  },
+})
 ```
+
+`roles` 可以是单个字符串，也可以是字符串数组，数组中任意一个权限码匹配即可。未配置权限码的普通页面仍需登录。公开页面可设置 `constant: true`，并按需设置 `layout: false`。
 
 ## 组件、按钮权限
 
-1. 可以直接使用封装好的自定义指令`v-role`来实现按钮、组件的鉴权, 参数支持`string`或`string[]`：
-   ```vue
-   <button v-role="['xxxx']">按钮</button>
-   <custom-component v-role="['xxxx']">组件</custom-component>
-   ```
-2. 也可以通过封装的`useAuth`的 hook 来实现鉴权。
+### v-role
 
-   ```vue
-   <script setup lang="ts">
-   import { useAuth } from "@/hooks/auth";
-   </script>
-   <template>
-     <div v-if="useAuth('xxxx')">组件</div>
-   </template>
-   ```
+自定义指令 `v-role` 支持字符串及字符串数组，在挂载时移除无权限的元素。
 
-   **注意**： useAuth 是非响应式数据
+```vue
+<template>
+  <button v-role="'user:add'">新增</button>
+  <button v-role="['user:edit', 'user:admin']">编辑</button>
+</template>
+```
+
+### useAuth
+
+`src/hooks/auth.ts` 中的 `useAuth` 返回布尔值，可以直接在模板或函数中校验。若要在 script 中保存随权限变化的结果，可用计算属性。
+
+```vue
+<template>
+  <button v-if="canEdit">编辑</button>
+</template>
+
+<script setup lang="ts">
+import { useAuth } from '@/hooks/auth'
+
+const canEdit = computed(() => useAuth('user:edit'))
+</script>
+```
+
+后端接口仍须独立校验用户权限。

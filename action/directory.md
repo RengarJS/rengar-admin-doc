@@ -1,64 +1,75 @@
 # 目录结构
 
-以下是`rengar-admin`目录结构及说明：
+以下以使用 UnoCSS 的版本为例，展示核心目录和文件。
 
+```text
+├── .agents/                      # 项目技能
+├── .github/
+│   ├── release-notes/            # 版本发布说明
+│   └── workflows/                # GitHub Actions 工作流
+├── .husky/                       # 提交校验
+├── .vscode/                      # 编辑器推荐配置
+├── AGENTS.md                     # 项目维护指南
+├── build/
+│   ├── plugins/                  # 路由、布局、自动导入等 Vite 插件
+│   └── proxy/                    # 开发环境代理
+├── deploy/                       # Dockerfile、Nginx 配置和部署脚本
+├── env/
+│   ├── .env                      # 通用配置模板
+│   ├── .env.development           # 本地创建，开发环境
+│   ├── .env.production            # 本地创建，生产环境
+│   └── .env.test                  # 本地创建，测试环境
+├── packages/                     # workspace 子包
+│   ├── axios/
+│   ├── color/
+│   ├── rengar-admin-layout/
+│   ├── unocss/
+│   ├── vite-plugin-version/
+│   └── vite-plugin-vue-inject-name/
+├── public/                       # 公共静态资源
+├── src/
+│   ├── api/                       # 接口和请求封装
+│   ├── assets/                    # 样式与 SVG
+│   ├── components/                # 公共组件和 AppProvider
+│   ├── config/                    # 默认用户配置等
+│   ├── hooks/                     # 权限、导航、版本更新等
+│   ├── layouts/
+│   │   ├── default.vue             # 默认路由布局
+│   │   ├── components/             # 布局组件
+│   │   └── strategies/             # 四种布局策略
+│   ├── plugins/                   # 自定义指令等
+│   ├── router/
+│   │   ├── config.ts               # 扩展路由配置
+│   │   ├── guard.ts                # 导航守卫
+│   │   ├── index.ts                # 路由实例及自动布局
+│   │   ├── route-tree.ts           # 业务路由树
+│   │   └── utils.ts                # 路径、页面记录等工具
+│   ├── stores/                    # 应用、权限、菜单、标签、缓存
+│   ├── utils/                     # 通用工具
+│   ├── views/                     # 文件路由页面
+│   │   ├── index/                  # 首页（/）
+│   │   ├── login/
+│   │   ├── 404/
+│   │   ├── docs/
+│   │   ├── example/
+│   │   └── setting/
+│   ├── App.vue
+│   └── main.ts
+├── typings/
+│   ├── app/                       # 应用类型及插件生成的声明
+│   │   └── typed-router.d.ts      # 自动生成的类型化路由
+│   ├── common/                    # 环境变量及通用类型
+│   └── node/
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── eslint.config.ts
+├── prettier.config.js
+├── tsconfig.json
+├── uno.config.ts
+└── vite.config.ts
 ```
-├── .editorconfig                # 编辑器配置文件，统一代码风格
-├── .env                         # 环境变量配置文件
-├── .env.development             # 开发环境变量
-├── .env.production              # 生产环境变量
-├── .env.test                    # 测试环境变量
-├── .github/                     # GitHub相关配置，此目录可直接删除
-│   └── workflows/               # GitHub Actions工作流
-├── .gitignore                   # Git忽略文件配置
-├── .husky/                      # Husky钩子配置
-│   ├── _/
-│   └── pre-commit               # 提交前钩子脚本
-├── .npmrc                       # npm配置文件
-├── .prettierignore              # Prettier忽略文件配置
-├── .vscode/                     # VSCode编辑器配置
-│   └── extensions.json          # 推荐插件列表
-├── 404.html                     # 404错误页面，可直接删除
-├── README.md                    # 项目说明文档
-├── build/                       # 构建相关文件
-│   └── plugins/                 # 构建插件
-├── eslint.config.ts             # ESLint配置
-├── index.html                   # 项目入口HTML
-├── package.json                 # 项目依赖及脚本配置
-├── packages/                    # Monorepo子包
-│   ├── axios/                   # axios相关封装
-│   ├── color/                   # 颜色工具
-│   ├── unocss/                  # UnoCSS自定义预设
-│   ├── vite-plugin-version/     # Vite版本插件，用户打包自动生成版本信息
-│   ├── vite-plugin-vue-inject-name/ # Vite插件，自动注入name到页面中
-│   └── vite-plugin-vue-routes/  # Vite路由插件，根绝目录自动生成路由
-├── pnpm-lock.yaml               # pnpm锁定文件
-├── pnpm-workspace.yaml          # pnpm工作区配置
-├── prettier.config.js           # Prettier格式化配置
-├── public/                      # 公共静态资源
-│   ├── favicon.ico              # 网站图标
-│   └── version.json             # 版本信息
-├── src/                         # 源码目录
-│   ├── App.vue                  # Vue主组件
-│   ├── api/                     # API请求接口
-│   ├── assets/                  # 静态资源
-│   ├── components/              # 公共组件
-│   ├── config/                  # 配置文件
-│   ├── hooks/                   # 自定义Hooks
-│   ├── layouts/                 # 布局组件
-│   ├── main.ts                  # 入口TS文件
-│   ├── plugins/                 # 插件
-│   ├── router/                  # 路由配置
-│   ├── stores/                  # 状态管理
-│   ├── utils/                   # 工具函数
-│   └── views/                   # 页面视图
-├── tsconfig.app.json            # TS应用配置
-├── tsconfig.json                # TS全局配置
-├── tsconfig.node.json           # TS Node配置
-├── typings/                     # 类型定义
-│   ├── app/                     # 应用相关类型
-│   └── common/                  # 通用类型
-│   └── node/                    # Node相关类型
-├── uno.config.ts                # UnoCSS配置
-└── vite.config.ts               # Vite配置
-```
+
+## shadcn-vue 版的差异
+
+shadcn-vue 版使用 Tailwind CSS 4，包含 `components.json`、`src/components/ui/` 和 `src/lib/utils.ts`，样式入口为 `src/assets/styles/main.css`。该版本没有 `uno.config.ts` 和 `packages/unocss/`。

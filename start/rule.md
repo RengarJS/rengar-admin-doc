@@ -2,56 +2,43 @@
 
 ## 自动引入
 
-`rengar-admin`使用了`unplugin-auto-import`来自动引入`vue`、`vue-router`、`pinia`、`naive-ui`等常用的库，在开发中无需手动引入（使用 tsx 除外）你可以在`build/plugins/import.ts`中查看自动引入的库。
+`unplugin-auto-import` 的配置位于 `build/plugins/auto-import.ts`，包含 Vue、Pinia 和 Vue Router 常用 API（包括 `definePage`）。
 
-当然，在`src/components`下的组件也会自动引入，无需手动引入。在新建好组件后，需要重启项目才能获得 ts 类型提示。组件名称就是文件夹的名称。假如存在`src/components/SvgIcon/index.vue`，在`.vue`中直接使用`SvgIcon`即可，无需手动引入。
+模板组件通过 `unplugin-vue-components` 解析。具体 UI 组件的解析方式见 [UI 版本](/action/ui)。
+
+- Vue、Pinia、Vue Router 的自动引入范围以 `typings/app/auto-imports.d.ts` 为准。
+- Naive UI 版额外自动导入 `useDialog`、`useMessage`、`useNotification` 和 `useLoadingBar`。
+- 公共组件、Iconify 图标组件的自动解析结果可参考 `typings/app/components.d.ts`。
+- 在 script 或 TSX 中直接使用的组件、类型及未配置自动引入的 API 需要显式导入。项目 API、Store 与自定义 Hooks 也应按实际模块导入。
 
 ## 组件命名
 
-组件命名规范为`PascalCase`，如`UserCard`、`CustomButton`等。
+组件命名使用 PascalCase，例如 `UserCard`、`CustomButton`。
 
-### 全局组件
-
-在`src/components`的组件应该是全局组件，命名应该遵循`PascalCase/index.vue`的格式，即目录名遵循`PascalCase`，`.vue`文件命名为`index.vue`，如`src/components/UserCard/index.vue`。
-
-### 局部组件
-
-`局部组件`应该是跟随路由页面放在`src/views`下，应该始终放在`components`目录下，采用`PascalCase`命名，如`src/views/user/components/UserCard.vue`。
+- 公共组件通常放在 `src/components/UserCard/index.vue`，可按组件插件规则自动引入。
+- 页面局部组件放在 `src/views/user/components/UserCard.vue`，该目录不会被扫描为页面路由。
+- 页面通过 `definePage` 配置路由，无需为其手动维护生成的路由或类型声明。
 
 ## 代码规范
 
-`rengar-admin`使用了`eslint`来规范代码，使用了`prettier`来格式化代码在开发中会自动检查代码是否符合规范，在提交代码时会自动检查代码是否符合规范，如果不符合规范会阻止提交。
-
-## 提交校验
-
-`rengar-admin`使用了`husky`来校验代码，在提交代码时会自动校验代码是否符合规范。
-
-如果你不需要在提交的时候校验代码，可以在`package.json`中删除以下代码：
-
-```json
-{
-  // [!code --]
-  "lint-staged": {
-    // [!code --]
-    "*.{js,jsx,ts,tsx,vue}": ["prettier --write", "eslint --fix"] // [!code --]
-  } // [!code --]
-}
-```
-
-再删除根目录的`.husky`文件夹。然后再卸载依赖：
+Vue 单文件组件采用 template、script、style 顺序，使用二空格缩进、单引号和无分号风格。项目使用 ESLint 和 Prettier。
 
 ```bash
-pnpm remove husky lint-staged  -D
+pnpm type-check
+pnpm lint
+pnpm format
 ```
 
-::: danger 提示
-此操作不可逆，谨慎操作！
-:::
+Husky 提交前钩子通过 `pnpm exec lint-staged` 对暂存的 TS、TSX 和 Vue 文件运行 ESLint 修复。规则位于 `package.json` 的 `lint-staged` 中。
 
-## ts 类型规范
+## TypeScript 类型
 
-建议把`api`的类型放在`typings/app/api.d.ts`中，通过命名空间来区分不同的接口。详细使用请查看代码。
+- API 的请求和响应类型放在 `typings/app/api.d.ts`，使用命名空间组织 DTO、VO 等类型。
+- 应用配置类型位于 `typings/app/app.d.ts`。
+- Vue Router、Axios 的模块类型扩展位于 `typings/app/modue.d.ts`。
+- 环境变量类型位于 `typings/common/env.d.ts`。
+- 自动生成的声明文件由相关插件维护。
 
-::: tip 提示
-所有的`.d.ts`文件不能够出现`import`、`export`关键字。也就是说类型是静态的，不能动态导入导出，不然就会降级为一个普通的`.ts`文件了，就不能直接访问类型了。
-:::
+## 项目维护指南
+
+各项目根目录提供 `AGENTS.md`，涵盖开发约定、自动引入、样式、构建和发布等注意事项。`.agents/skills/` 中还提供接口调用及路由菜单相关技能，便于开发工具复用项目上下文。

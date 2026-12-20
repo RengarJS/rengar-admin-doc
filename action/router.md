@@ -1,387 +1,195 @@
 # 路由系统
 
-## 路由过度效果
+## 文件路由
 
-如果默认的路由动画不好看，你可以在`src/layouts/components/AppRouterView.vue`里修改。
+从 v3.0.0 开始，项目使用 Vue Router 5 官方文件路由（`vue-router/vite`），四个 UI 版本共用该方案。配置入口为 `build/plugins/router.ts`。
 
-:::danger 注意
-虽然 vue3 已经支持了多个根组件，但是在启用了路由过度动画后，**路由组件**不能使用多个根组件，否则页面切换的时候白屏，即使是文本、注释也不可以, 也就是说`template`的第一个子元素必须是有效的 html 元素、组件。
-:::
+- 扫描 `src/views` 中的页面，排除所有 `components` 目录。
+- 通过虚拟模块 `vue-router/auto-routes` 提供生成的路由树。
+- 生成类型声明 `typings/app/typed-router.d.ts`，用于路由名、导航和动态参数的类型提示。
+- 页面通过 `definePage()` 声明标题、权限、布局、重定向等配置。开发环境支持路由热更新。
 
-正确示例：
+```ts
+// build/plugins/router.ts 中的核心配置
+VueRouter({
+  routesFolder: 'src/views',
+  exclude: ['**/components/**'],
+  dts: 'typings/app/typed-router.d.ts',
+})
+```
+
+生成的类型声明由插件维护。修改页面后，可在开发服务器运行时查看最新的路由名。旧版本升级请参考 [迁移指南](/start/migration)。
+
+## 新建页面
+
+### 普通页面
+
+创建 `src/views/user/index.vue`。
 
 ```vue
 <template>
-  <div></div>
+  <div>用户管理</div>
 </template>
-```
 
-错误示例：
-
-存在多个根标签：
-
-```vue
-<template>
-  <div></div>
-  // [!code error]
-  <div></div>
-</template>
-```
-
-注释也不行：
-
-```vue
-<template>
-  <div></div>
-  // [!code error]
-  <!-- 我是注释 -->
-</template>
-```
-
-## 自动生成路由
-
-`rengar-admin`的路由是基于`src/views`目录自动生成路由文件，无需手动配置， 自动生成的路由文件在`src/router/routes.ts`中，自动生成的[类型化路由](https://router.vuejs.org/zh/guide/advanced/typed-routes.html)文件位于`typings/app/vite-plugin-routes.d.ts`中。
-
-自动生成路由的 vite 插件位于`packages/vite-plugin-vue-routes`
-
-::: tip 提示
-在生成的路由文件中，手动修改 meta 的配置、`redirect`配置不会被自动覆盖，其他的均会被自动覆盖。
-:::
-
-### 生成规则
-
-1. 路由的`path`根据文件夹来命名。
-2. 叶子节点必须存在`index.vue`或者`[xxx].vue`的文件，否则会被忽略，不会生成路由。
-3. 路由的`name`为祖先的目录命名，以`-`连接。
-4. 路由的`meta`的`title`为祖先的目录命名，以`_`连接。
-5. 以`[xxx].vue`的文件，会被认为是动态路由，生成路由时，会自动生成`params`参数，如`[id].vue`会生成`/:id`
-
-::: danger 注意
-由于系统自带了默认的演示页面，在清理无关的路由页面时候，`src/views`的 `404`、`home` 、`login`文件目录不能删除，其他的目录可以删除。
-:::
-
-### 单层路由
-
-假设`src/views`目录下有如下目录结构：
-
-```bash
-src
-└── views
-    ├── dashboard
-    │   └── index.vue
-
-
-```
-
-则会自动生成如下路由：
-
-```ts
-[
-  {
-    path: "/dashboard",
-    name: "dashboard",
-    meta: {
-      title: 'dashboard'
-    }
-    component: () => import("@/views/dashboard/index.vue"),
-  }
-];
-```
-
-### 多级路由
-
-假设`src/views`目录下有如下目录结构：
-
-```bash
-src
-└── views
-    ├── dashboard
-    │   ├── index.vue
-    │   └── analysis
-    │       └── index.vue
-    ├── user
-    │   └── list
-    │       └── index.vue
-    │   └── add
-    │       └── [index].vue
-    │   └── edit
-    │       └── [id].vue   # 动态路由
-
-```
-
-则会自动生成如下路由：
-
-```ts
-[
-  {
-    path: "/dashboard",
-    name: "dashboard",
-    meta: {
-      title: 'dashboard'
-    }
-    component: () => import("@/views/dashboard/index.vue"),
-    children: [
-      {
-        path: "/dashboard/analysis",
-        name: "dashboard-analysis",
-        meta: {
-          title: 'dashboard_analysis'
-        }
-        component: () => import("@/views/dashboard/analysis/index.vue"),
-      }
-    ]
-  },
-  {
-    path: "/user",
-    name: "user",
-    meta: {
-      title: 'user'
-    }
-    children: [
-      {
-        path: "list",
-        name: "user-list",
-        meta: {
-          title: 'user_list'
-        }
-        component: () => import("@/views/user/list/index.vue"),
-      },
-      {
-        path: "add",
-        name: "user-add",
-        meta: {
-          title: 'user_add'
-        }
-        component: () => import("@/views/user/add/index.vue"),
-      },
-      {
-        path: "edit/:id",  # 动态路由
-        name: "user-edit",
-        meta: {
-          title: 'user_edit'
-        },
-        component: () => import("@/views/user/edit/[id].vue"),
-      }
-    ]
-  }
-]
-```
-
-## meta 配置
-
-| 属性        | 类型               | 默认值   | 说明                                                                |
-| ----------- | ------------------ | -------- | ------------------------------------------------------------------- |
-| title       | string             | 自动生成 | 路由的标题，会被用于生成面包屑和菜单的名称                          |
-| layout      | "base"或"blank"    | base     | 页面的布局，默认为 base                                             |
-| roles       | string 或 string[] | -        | 权限设置                                                            |
-| icon        | string             | -        | 菜单的图标，直接使用"iconify"的图标名                               |
-| localIcon   | string             | -        | 菜单的本地图标                                                      |
-| keepAlive   | boolean            | -        | 页面是否缓存                                                        |
-| hideInMenu  | boolean            | -        | 是否在菜单中隐藏                                                    |
-| hideInTab   | boolean            | -        | 是否在 tab 栏中隐藏                                                 |
-| activeMenu  | string             | -        | 当此页面被激活时，高亮显示的菜单的 name                             |
-| constant    | boolean            | -        | 是否是常量路由，设置了该选项后，不需要登录、不需要鉴权就能访问      |
-| order       | number             | -        | 排序                                                                |
-| href        | string             | -        | 设置了会外部跳转该链接                                              |
-| fixedInTab  | boolean            | -        | 是否固定在 tab 栏中                                                 |
-| showBack    | boolean            | -        | 是否显示返回按钮，若为 true 则在 tab 栏左侧显示，tab 隐藏该选项无效 |
-| multipleTab | boolean            | -        | 同一个 name 的路由是否多开，适用于详情之类的页面                    |
-
-## keep-alive
-
-得益于[vue-router](https://router.vuejs.org/zh/guide/essentials/nested-routes.html#%E5%BF%BD%E7%95%A5%E7%88%B6%E7%BB%84%E4%BB%B6-)的新特性，实现多级`keep-alive`非常简单，
-要想实现页面`kee-alive`缓存，需要做如下配置：
-
-1. 路由的`meta`中设置`keepAlive: true`
-2. 当前路由的祖先路由中不允许出现`component`字段。
-
-如：
-
-```ts
-{
-    path: "/user",
-    name: "user",
-    meta: {
-      title: 'user'
-    }， # 这里没有component字段
-    children: [
-      {
-        path: "list",
-        name: "user-list",
-        meta: {
-          title: 'user_list',
-          keepAlive: true
-        }
-        component: () => import("@/views/user/list/index.vue"),
-      },
-    ]
-  }
-```
-
-原理： `rengar-admin`会在构建的时候会在`.vue`文件自动注入`defineOptions({name: 'xxx'})`，`xxx`为当前路由的`name`。也就是说，在开发中手动设置路由组件的`name`是无效的。该自动注入插件位于`packages/vite-plugin-vue-inject-name`中。
-
-## 路由跳转
-
-之前版本为了路由跳转能获得类型提示，`rengar-admin`封装了自定义 hooks，位于`src/hooks/router.ts`中，但是最新版本不需要了。
-
-自`v2.1.0`开始，路由插件会自动生成[类型化路由](https://router.vuejs.org/zh/guide/advanced/typed-routes.html)，直接使用 useRouter()即可获得类型提示。
-::: tip 提示
-使用`useRoute()`获取路由参数`params`，可以手动手动加上泛型，泛型就是路由的 name，如:
-
-```ts
-const route = useRoute<"detail">(); // 会校验传的name是否存在
-route.params.id; // 有类型提示
-```
-
-:::
-
-## 增加额外参数
-
-自`2.5.0`开始，支持额外的参数，代码位于`src/router/config.ts`中：
-
-只需在对应name的路由下定义参数即可，下面展示了使用自定义的菜单图标和自定义路由守卫的例子：
-
-```ts
-import type { Component } from "vue";
-import type { RouteRecordRaw } from "vue-router";
-
-import HomeIcon from "~icons/mingcute/home-2-line";
-import SettingIcon from "~icons/mingcute/settings-5-line";
-
-interface ExtraConfig {
+<script setup lang="ts">
+definePage({
   meta: {
-    icon: Component;
-  };
-}
-
-export type ExtrarouteConfig = Partial<
-  Record<
-    RouteRecordName,
-    ExtraConfig &
-      Omit<
-        RouteRecordRaw,
-        | "name"
-        | "path"
-        | "redirect"
-        | "meta"
-        | "children"
-        | "component"
-        | "meta"
-      >
-  >
->;
-
-export const extraRoutesConfig: ExtrarouteConfig = {
-  home: {
-    meta: {
-      icon: HomeIcon,
-    },
-    beforeEnter() {
-      console.log("router guard");
-      return true;
-    },
+    title: '用户管理',
+    icon: 'mdi:account',
+    order: 10,
   },
-  setting: {
-    meta: {
-      icon: SettingIcon,
-    },
-  },
-};
+})
+</script>
 ```
 
-## 一个基本的路由示例
+插件为该页面生成路径 `/user` 和路由名 `/user/`。如果需要在菜单中显示页面，应声明 `meta.title`。
 
-常见的列表、新增、编辑的示例。
+### 多级路由与分组
 
-目录结构：
+下面是项目现有的系统设置路由结构的一部分。
 
-```bash
-src
-└── views
-    ├── user
-    │   └── list
-    │       └── index.vue
-    │   └── add
-    │       └── index.vue
-    │   └── edit
-    │       └── [id].vue
+```text
+src/views/
+└── setting/
+    ├── _parent.vue
+    ├── user/
+    │   └── index.vue
+    └── role/
+        ├── _parent.vue
+        ├── list/
+        │   └── index.vue
+        └── config/
+            └── [id].vue
 ```
 
-路由：
+`_parent.vue` 用于声明目录对应的父级路由。纯菜单分组使用 `meta.group: true`，项目会在 `src/router/route-tree.ts` 中移除该记录的渲染组件，保留它的菜单、权限和面包屑信息。
+
+例如 `src/views/setting/role/_parent.vue`，可以同时配置分组标题和重定向。
+
+```vue
+<script setup lang="ts">
+definePage({
+  redirect: '/setting/role/list',
+  meta: {
+    group: true,
+    title: '角色管理',
+    order: 2,
+    roles: 'menu0003',
+  },
+})
+</script>
+```
+
+纯分组无需编写模板。没有重定向且自身没有实际页面的目录直接访问将进入 404。没有标题的目录节点会将可见子菜单提升到实际菜单层级。
+
+### 动态路由与类型化导航
+
+`src/views/setting/role/config/[id].vue` 会生成动态路径 `/setting/role/config/:id`。默认路由名以文件路径为基础，包含占位符，准确名称请查看 `typings/app/typed-router.d.ts`。
 
 ```ts
-[
-  {
-    path: "/user",
-    name: "user",
-    meta: {
-      title: '用户管理'
-    },
-    redirect: '/user/list',
-    children: [
-      {
-        path: "list",
-        name: "user-list",
-        meta: {
-          title: '用户列表',
-          hideInMenu: true,
-          activeMenu: 'user'
-        }
-        component: () => import("@/views/user/list/index.vue"),
-      },
-      {
-        path: "add",
-        name: "user-add",
-        meta: {
-          title: '新增用户',
-          hideInMenu: true,
-          activeMenu: 'user'
-        }
-        component: () => import("@/views/user/add/index.vue"),
-      },
-      {
-        path: "edit/:id",  # 动态路由
-        name: "user-edit",
-        meta: {
-          title: '编辑用户',
-          hideInMenu: true,
-          activeMenu: 'user'
-        },
-        component: () => import("@/views/user/edit/[id].vue"),
-      }
-    ]
-  }
-]
+const router = useRouter()
+
+router.push({
+  name: '/setting/role/config/[id]',
+  params: { id: 1 },
+})
+// 或 router.push('/setting/role/config/1')
 ```
 
-## 全局路由守卫流程图
-
-全局路由守卫代码位于`src/router/guard.ts`中。
-
-![全局路由守卫流程图](../assets/images/progress.png)
-
-## 去除自动生成路由
-
-如果不需要自动生成路由，在`build/plugins/index.ts`移除路由插件：
+在目标页面中获取参数。
 
 ```ts
-export function setupVitePlugins() {
-  const plugins: PluginOption[] = [
-    setupInject(),
-    vue(),
-    vueJsx(),
-    vueDevTools(),
-    setupRouter(), // [!code --]
-    setupUnocssPlugin(),
-    ...setupAutoImportPlugin(),
-    setupVersion(),
-  ];
-  return plugins;
-}
+const route = useRoute<'/setting/role/config/[id]'>()
+const id = Number(route.params.id)
 ```
 
-就可以去`src/router/routes.ts`中手动配置路由了。
+普通 index 页面路由名通常带末尾斜杠。例如 `/setting/user/` 对应 URL `/setting/user`，首页 `src/views/index/index.vue` 对应路由名 `//` 和 URL `/`。
 
-:::danger 注意
-即使你去除了路由插件，你手动定义的路由还是得遵循系统的规范，如果要继续使用 keep-alive 功能，那么你的路由配置中的 name 必须遵循与插件自动生成的规则一致（即：路由的 name 为祖先的目录命名，以-连接，如：user-list）。
+导航时还可以通过 `query` 传递查询条件，使用 `route.query` 读取。
+
+```ts
+router.push({
+  name: '/setting/user/',
+  query: { keyword: 'admin' },
+})
+```
+
+::: tip 提示
+清理示例页面时，请保留 `src/views/index/index.vue`、`src/views/login/index.vue` 和 `src/views/404/index.vue`。守卫、首页导航和标签页逻辑依赖这些页面。
+:::
+
+## 路由元数据
+
+项目的业务元数据类型扩展位于 `typings/app/modue.d.ts`，布局字段由布局插件提供。
+
+| 字段 | 类型 | 作用 |
+| --- | --- | --- |
+| `title` | string | 菜单、标签页和面包屑标题 |
+| `group` | boolean | 纯分组，跳过父级组件渲染 |
+| `icon` | string | Iconify 图标名称，如 `mdi:account` |
+| `localIcon` | string | 本地 SVG 图标，如 `i-local-logo` |
+| `roles` | string / string[] | 所需权限码，数组满足任意一项即可 |
+| `order` | number | 同级菜单排序，升序，默认 0 |
+| `hideInMenu` | boolean | 隐藏菜单及其子菜单 |
+| `activeMenu` | string | 指定高亮的菜单路径，如 `/setting/role` |
+| `href` | string | 菜单外链地址 |
+| `constant` | boolean | 无需登录即可访问 |
+| `layout` | string / false | 选择布局文件，或关闭布局 |
+| `keepAlive` | boolean | 启用页面缓存 |
+| `hideInTab` | boolean | 不生成标签页 |
+| `fixedInTab` | boolean | 固定标签页 |
+| `multipleTab` | boolean | 按完整 URL 区分同一路由的标签页 |
+| `showBack` | boolean | 显示标签栏返回按钮 |
+
+登录和 404 页使用 `layout: false`。登录页由守卫单独处理，404 页使用 `constant: true`。
+
+## 路由处理流程
+
+1. `vue-router/auto-routes` 产生文件路由。
+2. `src/router/route-tree.ts` 整理业务路由树，处理纯分组和自定义图标。
+3. `src/router/index.ts` 调用 `setupLayouts()` 包装布局，添加未匹配路径到 `/404` 的重定向。
+4. `src/router/guard.ts` 执行登录及权限校验，初始化菜单、标签和缓存；导航成功后登记页面缓存。
+
+菜单基于业务路由树生成，详细说明见 [菜单](/action/menu) 和 [权限系统](/action/auth)。
+
+## 路由扩展配置
+
+`src/router/config.ts` 的 `extraRoutesConfig` 目前用于按完整路径指定组件形式的图标。其他页面路由参数（例如自定义名称、重定向）通过 `definePage` 设置。
+
+如果业务需要额外的全局导航校验，可在 `src/router/guard.ts` 中扩展；页面内可使用 Vue Router 的 `onBeforeRouteLeave`、`onBeforeRouteUpdate` 等守卫。
+
+如果需要改为手动路由，须同时调整 `src/router/route-tree.ts` 的业务路由来源、`src/router/index.ts` 的路由及热更新入口，并确保路由仍能被菜单、标签页、缓存和布局处理逻辑使用。
+
+## 标签页
+
+标签页状态在 `src/stores/modules/tab.ts` 中管理，组件位于 `src/layouts/components/AppTabs.vue`。标签页列表会保存到 sessionStorage，初始化时根据 `fullPath` 重新解析路由。
+
+例如详情页可以配置如下。
+
+```ts
+definePage({
+  meta: {
+    title: '角色配置',
+    hideInMenu: true,
+    activeMenu: '/setting/role',
+    multipleTab: true,
+    showBack: true,
+  },
+})
+```
+
+这样访问不同 ID 的详情页会产生不同标签，标签栏左侧提供返回按钮。`fixedInTab: true` 用于首页等固定标签，`hideInTab: true` 则隐藏标签。默认情况下同一个页面路由只保留一个标签。
+
+## 页面缓存与过渡动画
+
+为页面设置 `meta.keepAlive: true` 即可启用缓存，示例在 `src/views/example/keep-alive/index.vue`。页面组件名由 `packages/vite-plugin-vue-inject-name` 自动注入，例如 `Page-example/keep-alive/index`。
+
+多级菜单中的缓存页面应使用 `group: true` 的纯分组父级，以便直接在默认布局的 `AppRouterView` 中渲染业务页面。
+
+`src/stores/modules/keepAlive.ts` 根据仍打开的标签及已加载组件名称生成 KeepAlive 列表。关闭该页面最后一个标签后，对应缓存会被移除。`multipleTab` 用于区分标签，缓存仍以页面组件为单位。
+
+路由动画和 KeepAlive 容器位于 `src/layouts/components/AppRouterView.vue`。可通过 `src/config/app.ts` 中的 `transitionName` 选择 `fade`、`slide-left`、`slide-right`、`slide-up`、`slide-down`、`scale` 或 `none`。
+
+::: warning 注意
+参与路由过渡的页面组件应使用单个有效根元素，避免多个根节点导致页面切换或动画异常。
 :::

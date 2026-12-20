@@ -1,58 +1,38 @@
-# monorepo 介绍
+# Monorepo 介绍
 
-请先阅读[pnpm monorepo](https://pnpm.io/zh/workspaces)详解。
+每个 UI 版本都是一个独立的 pnpm workspace，应用位于仓库根目录，共享工具和组件放在 `packages/` 中。
 
-`monorepo` 是一个概念，它代表一个仓库中包含多个子项目，这些子项目可以共享相同的依赖，也可以共享相同的构建工具。本项目里使用基于`pnpm`的`monorepo` 能力。
+## 工作区配置
 
-pnpm 使用`monorepo`架构只需在根目录新建`pnpm-workspace.yaml`，`rengar-admin`的配置如下：
+`pnpm-workspace.yaml` 的主要配置如下。
 
 ```yaml
 packages:
-  # packages/ 直接子目录中的所有包
-  - "packages/*"
-  # 排除测试目录中的包
-  - "!**/test/**"
+  - 'packages/*'
+  - '!**/test/**'
+linkWorkspacePackages: true
+ignoreWorkspaceRootCheck: true
 ```
 
-## 全局依赖
+在根目录安装应用依赖使用 `pnpm add dayjs -w`。为指定子包安装依赖可以使用 `--filter`。
 
-在使用了了`monorepo`之后，根目录的`package.json`里面的依赖叫做**全局依赖**，所有制的子包都能直接访问，无需在子包安装
-
-安装全局依赖命令如下：
-
-```shell
-pnpm add dayjs -w
-```
-
-其中`-w`不能省略。
-
-## 子包依赖
-
-子包依赖安装命令如下：
-
-一种方式是不用切换到子包的目录：
-
-```shell
+```bash
 pnpm add dayjs -F @rengar-admin/axios
 ```
 
-一种是切换到子包所在的目录，执行：
+也可以切换到该子包的目录执行 `pnpm add dayjs`。子包应在自身的 `package.json` 中声明它直接使用的依赖。
 
-```shell
-pnpm add dayjs
-```
+## 项目子包
 
-## monorepo 在项目中的体现
+| 包名 | 用途 |
+| --- | --- |
+| `@rengar-admin/axios` | Axios 请求基类 |
+| `@rengar-admin/color` | 颜色变量及色阶生成 |
+| `@rengar-admin/layout` | 共享布局组件，源码目录 `packages/rengar-admin-layout` |
+| `@rengar-admin/unocss` | UnoCSS 预设和图标工具，仅用于 UnoCSS 版本 |
+| `@rengar-admin/vite-plugin-version` | 打包时生成版本信息 |
+| `@rengar-admin/vite-plugin-vue-inject-name` | 注入页面组件名称，支持缓存 |
 
-在`rengar-admin`项目中，在`packages`目录下有多个子包，这些子包均已安装在全局依赖中,其他任何地方都可以使用。
+根应用通过 `workspace:^` 引用这些本地包。文件路由由 Vue Router 官方插件提供。
 
-```json
-{
-  "@rengar-admin/axios": "workspace:^",
-  "@rengar-admin/color": "workspace:^",
-  "@rengar-admin/unocss": "workspace:^",
-  "@rengar-admin/vite-plugin-version": "workspace:^",
-  "@rengar-admin/vite-plugin-vue-inject-name": "workspace:^",
-  "@rengar-admin/vite-plugin-vue-routes": "workspace:^"
-}
-```
+更多信息请参考 [pnpm 工作区](https://pnpm.io/zh/workspaces)。
