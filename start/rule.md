@@ -7,7 +7,6 @@
 模板组件通过 `unplugin-vue-components` 解析。具体 UI 组件的解析方式见 [UI 版本](/action/ui)。
 
 - Vue、Pinia、Vue Router 的自动引入范围以 `typings/app/auto-imports.d.ts` 为准。
-- Naive UI 版额外自动导入 `useDialog`、`useMessage`、`useNotification` 和 `useLoadingBar`。
 - 公共组件、Iconify 图标组件的自动解析结果可参考 `typings/app/components.d.ts`。
 - 在 script 或 TSX 中直接使用的组件、类型及未配置自动引入的 API 需要显式导入。项目 API、Store 与自定义 Hooks 也应按实际模块导入。
 
