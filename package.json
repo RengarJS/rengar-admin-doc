@@ -13,7 +13,13 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.4.1",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": ">=12.0.0 <13.0.0",
+      "onFail": "warn"
+    }
+  },
   "devDependencies": {
     "vitepress": "^1.6.4"
   },
