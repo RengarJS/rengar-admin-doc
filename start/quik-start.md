@@ -2,44 +2,59 @@
 
 ## 环境要求
 
-- [Node.js](https://nodejs.org/) 建议使用 24 LTS（项目使用 Vite 8 和 Node 24 类型配置）。
-- [pnpm](https://pnpm.io/) 用于安装 workspace 依赖及运行项目命令。
-- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) 22.18 或更高版本，推荐使用 24 LTS。
+- [pnpm](https://pnpm.io/) 用于运行脚手架、安装前端依赖和启动项目。
+- 确保终端能访问 npm 和 GitHub。
 
 ## 创建项目
 
-四个 UI 版本分别维护在独立的 GitHub 仓库，请根据项目需求选择其中一个克隆。
+在准备存放项目的目录中运行 [Rengar Admin 脚手架](https://www.npmjs.com/package/@rengarjs/create-rengar-admin)，无需全局安装。
 
-::: code-group
-
-```bash [Naive UI]
-git clone https://github.com/RengarJS/rengar-admin.git your-project-name
+```bash
+pnpm create @rengarjs/rengar-admin@latest .
 ```
 
-```bash [Element Plus]
-git clone https://github.com/RengarJS/rengar-admin-element.git your-project-name
+末尾的 `.` 表示用当前目录作为根目录。每个模板仍会生成独立的子目录。
+
+1. 用 **↑ / ↓** 移动光标，按 **空格** 勾选或取消，可跨组多选。按 **回车** 确认。
+2. 依次确认每个项目的目录名。默认使用 GitHub 仓库名，直接回车即可保留，也可以输入新名称。若目录已存在，请换一个名称。
+3. 等待下载完成，终端会分别显示各项目的启动命令。
+
+| 分组 | 可选模板 |
+| --- | --- |
+| 前端 | Naive UI、Element Plus、Ant Design Vue Next、Shadcn Vue |
+| 后端 | NestJS、FastAPI、Spring Boot |
+
+已有后端服务时，只需选择前端模板。各版本的组件和主题差异见 [UI 版本](/action/ui)。
+
+例如，同时勾选 **Naive UI** 和 **FastAPI**，保留默认名称后会得到以下目录。
+
+```text
+./
+├── rengar-admin/         # Naive UI 前端
+└── rengar-admin-python/  # FastAPI 后端
 ```
 
-```bash [Antdv Next]
-git clone https://github.com/RengarJS/rengar-admin-antv-next.git your-project-name
+如果希望脚手架再创建一层根目录，运行时省略 `.`。选择多个模板后会提示输入根目录名，默认值为 `rengar-admin`。只选一个模板时，仅询问项目名称。
+
+```bash
+pnpm create @rengarjs/rengar-admin@latest
 ```
 
-```bash [shadcn-vue]
-git clone https://github.com/RengarJS/rengar-admin-shadcn.git your-project-name
-```
-
+::: tip
+脚手架下载各仓库默认分支的源码，移除模板的 `.git`，保留 `.gitignore` 和当前目录已有的 Git 仓库。若需要完整提交历史，可从[仓库列表](/start/introduction)选择对应前端仓库自行克隆。
 :::
-
-也可以使用 SSH 地址，例如 `git@github.com:RengarJS/rengar-admin.git`，或者在对应仓库下载 ZIP。各版本组件使用方式见 [UI 版本](/action/ui)。
 
 ## 安装依赖
 
+以下命令沿用上面的 `.` 示例。若选择了其他模板或修改了目录名，请进入实际生成的前端目录。
+
 ```bash
-cd your-project-name
+cd rengar-admin
 pnpm install
 ```
 
-项目使用 pnpm workspace 本地包，安装时会校验包管理器。
+前端项目使用 pnpm workspace 本地包，安装时会校验包管理器。若同时下载了后端，请另开终端进入后端目录，按其中的 `README.md` 配置数据库、完成初始化并启动服务。
 
 ## 配置环境
 

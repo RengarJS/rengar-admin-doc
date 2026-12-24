@@ -11,7 +11,7 @@
 | Antdv Next | [rengar-admin-antv-next](https://github.com/RengarJS/rengar-admin-antv-next) | UnoCSS |
 | shadcn-vue | [rengar-admin-shadcn](https://github.com/RengarJS/rengar-admin-shadcn) | Tailwind CSS 4 |
 
-根据自己的技术栈选用一个版本即可开始开发。组件使用、全局消息和主题的差异见 [UI 版本](/action/ui)。
+可通过[脚手架创建项目](/start/quik-start#创建项目)，一次选择多个 UI 版本，也可以同时下载 NestJS、FastAPI 或 Spring Boot 后端。组件使用、全局消息和主题的差异见 [UI 版本](/action/ui)。
 
 ## 为什么开发 rengar-admin
 
